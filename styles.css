@@ -1,0 +1,139 @@
+/*
+ * AI Chat RTL Text Direction Extension
+ * Safe directional styles using generic CSS overrides.
+ */
+
+/*
+ * Blocks content.js marked RTL. These match the dir attribute itself, not
+ * :dir(rtl): :dir() also matches every element that merely inherits RTL, so
+ * on a page or panel that is RTL by its own design (Google AI Mode, an Arabic
+ * UI) it restyled list items and headings the extension never touched.
+ */
+p[dir="rtl"], 
+li[dir="rtl"], 
+h1[dir="rtl"], 
+h2[dir="rtl"], 
+h3[dir="rtl"], 
+h4[dir="rtl"], 
+h5[dir="rtl"], 
+h6[dir="rtl"], 
+blockquote[dir="rtl"], 
+th[dir="rtl"], 
+td[dir="rtl"], 
+dt[dir="rtl"], 
+dd[dir="rtl"] {
+  text-align: right !important;
+  /* Use isolate to respect the explicit dir attribute we set in JS while isolating internal layout */
+  unicode-bidi: isolate;
+  /* Add a tiny bit of spacing for readability in Arabic */
+  line-height: 1.8;
+}
+
+/* 
+ * If resolved as LTR, explicitly align left just in case.
+ */
+p[dir="ltr"], 
+li[dir="ltr"], 
+h1[dir="ltr"], 
+h2[dir="ltr"], 
+h3[dir="ltr"], 
+h4[dir="ltr"], 
+h5[dir="ltr"], 
+h6[dir="ltr"], 
+blockquote[dir="ltr"], 
+th[dir="ltr"], 
+td[dir="ltr"], 
+dt[dir="ltr"], 
+dd[dir="ltr"] {
+  text-align: left !important;
+  unicode-bidi: isolate;
+}
+
+/* 
+ * Explicit safeguard: never override code blocks! 
+ * (Though content.js skips them, this CSS ensures it)
+ */
+pre, code, .prose pre, .prose code {
+  direction: ltr !important;
+  text-align: left !important;
+}
+
+pre, pre code {
+  unicode-bidi: embed !important;
+}
+
+/*
+ * Inline code inside a sentence. It must be isolated: with embed, the
+ * brackets and spaces between two code chips took the chips' LTR direction,
+ * which flipped the brackets and swapped the chips in an Arabic line.
+ * plaintext isolates and also takes the direction from the code's own text,
+ * so an Arabic label in backticks reads RTL and E2 or INDEX(...) stays LTR.
+ */
+code:not(pre code) {
+  unicode-bidi: plaintext !important;
+}
+
+/*
+ * Tables. content.js sets dir on the <table> itself, which is what flips the
+ * column order so the label column lands on the right. The cells below it are
+ * given the same dir so the grid stays aligned; a Latin-only cell like "GA"
+ * still renders correctly because the bidi algorithm handles the run inside.
+ */
+table[dir="rtl"] {
+  direction: rtl;
+}
+
+table[dir="ltr"] {
+  direction: ltr;
+}
+
+/*
+ * RTL bullet points alignment fix. Keyed off the items content.js marked,
+ * not :dir(), so a list in a page that is RTL on its own is left alone.
+ */
+ul:has(> li[dir="rtl"]), ol:has(> li[dir="rtl"]) {
+  text-align: right;
+  /* Give lists padding on the right instead of left when RTL */
+  padding-right: 2rem;
+  padding-left: 0;
+}
+
+/*
+ * AI Studio wraps every Markdown node in <ms-cmark-node> (display: contents),
+ * so list items may not be direct children of the list. !important because
+ * the site's own list padding is set with a more specific selector.
+ */
+ms-cmark-node > :is(ul, ol):has(> li[dir="rtl"], > ms-cmark-node > li[dir="rtl"]) {
+  text-align: right;
+  padding-right: 2rem !important;
+  padding-left: 0 !important;
+}
+
+/*
+ * AI Studio's "System instructions" card previews prose inside a <button>,
+ * which content.js skips. plaintext resolves the direction from the text.
+ */
+.system-instructions-card .subtitle {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+/*
+ * Site-specific containers that are divs rather than <p> tags:
+ *   div.paragraph      NotebookLM / Gemini Notebook chat paragraphs
+ *   div.follow-up-text Gemini follow-up suggestion chips
+ * These use attribute selectors instead of :dir() because content.js sets the
+ * attribute dynamically. Keep this list in sync with CUSTOM_BLOCK_SELECTORS.
+ */
+div.paragraph[dir="rtl"],
+div.follow-up-text[dir="rtl"] {
+  text-align: right !important;
+  unicode-bidi: isolate;
+  line-height: 1.8;
+}
+
+div.paragraph[dir="ltr"],
+div.follow-up-text[dir="ltr"] {
+  text-align: left !important;
+  unicode-bidi: isolate;
+}

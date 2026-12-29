@@ -1,0 +1,80 @@
+{
+  "manifest_version": 3,
+  "name": "AI Chat RTL Text Direction",
+  "version": "1.9.0",
+  "description": "Automatically fixes text direction (RTL/LTR) in Claude.ai, ChatGPT, Gemini, Google AI Studio, Google AI Mode, GenSpark, NotebookLM / Gemini Notebook, and Google Antigravity for Arabic and mixed-language text.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "AI Chat RTL Text Direction",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://claude.ai/*",
+    "https://genspark.ai/*",
+    "https://www.genspark.ai/*",
+    "https://notebooklm.google.com/*",
+    "https://notebook.google.com/*",
+    "https://notebook.google/*",
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://gemini.google.com/*",
+    "https://antigravity.google.com/*",
+    "https://aistudio.google.com/*",
+    "https://www.google.com/search*",
+    "https://google.com/search*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://claude.ai/*",
+        "https://genspark.ai/*",
+        "https://www.genspark.ai/*",
+        "https://notebooklm.google.com/*",
+        "https://notebook.google.com/*",
+        "https://notebook.google/*",
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://gemini.google.com/*",
+        "https://antigravity.google.com/*",
+        "https://aistudio.google.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "styles.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.google.com/search*",
+        "https://google.com/search*"
+      ],
+      "include_globs": [
+        "*udm=50*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "styles.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
