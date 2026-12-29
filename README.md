@@ -1,100 +1,88 @@
-<p align="center"><img src="icons/icon128.png" width="96" alt="AI Chat RTL icon"></p>
+<p align="center"><img src="docs/images/hero.png" alt="العربية في مكانها الصحيح: إضافة Chrome تصحّح اتجاه النص العربي في محادثات الذكاء الاصطناعي"></p>
 
-<h1 align="center">AI Chat RTL Text Direction</h1>
+<p align="center"><b>العربية</b> · <a href="README.en.md">English</a></p>
 
-<p align="center"><a href="#العربية">العربية</a> · <a href="#english">English</a></p>
+<p align="center"><a href="../../releases/latest/download/ai-chat-rtl.zip"><img src="docs/images/download-ar.png" width="280" alt="تنزيل الإضافة"></a></p>
+
+<p align="center" dir="rtl">مجانية · لا تجمع أي بيانات · لمتصفح Chrome على الكمبيوتر</p>
 
 <div dir="rtl">
 
-## العربية
+## الفرق في صورة
 
-إضافة لمتصفح Chrome تصحّح اتجاه النص العربي، والنص المختلط بالإنجليزية، في مواقع محادثات الذكاء الاصطناعي.
+<img src="docs/images/before-after.png" alt="مقارنة: قبل الإضافة يظهر النص العربي وترتيب الجدول من اليسار، وبعدها من اليمين">
 
-### ما الذي تفعله؟
+النص نفسه قبل الإضافة وبعدها. تصحّح الإضافة الفقرات والعناوين والقوائم والجداول أثناء كتابة الرد، ولا تغيّر اتجاه الأكواد ولا مربع الكتابة.
 
-- تعرض الفقرات العربية من اليمين إلى اليسار، وتترك الإنجليزية من اليسار إلى اليمين.
-- تصحّح العناوين والقوائم والجداول، بما في ذلك ترتيب أعمدة الجداول العربية.
-- تعمل أثناء كتابة الرد، دون انتظار اكتماله.
-- لا تغيّر اتجاه كتل الأكواد، ولا تمسّ مربع الكتابة.
+## التثبيت
 
-### المواقع المدعومة
+لا تحتاج إلى حساب في GitHub ولا إلى خبرة تقنية.
 
-- Claude
-- ChatGPT
-- Gemini
-- Google AI Studio
-- وضع الذكاء الاصطناعي في بحث Google ‏(AI Mode)
-- NotebookLM / Gemini Notebook
-- Google Antigravity
-- GenSpark
+**أولًا: جهّز الملف**
 
-### التثبيت
+1. اضغط زر **تنزيل الإضافة** في الأعلى.
+2. اضغط على الملف بزر الفأرة الأيمن، ثم اختر **Extract All** (استخراج الكل). على Mac، اضغط عليه مرتين.
+3. ضع المجلد الناتج في مكان ثابت مثل «المستندات». إذا حذفته أو نقلته فستتوقف الإضافة.
 
-1. نزّل ملف ZIP من [صفحة الإصدارات](../../releases/latest).
-2. فك ضغطه في مجلد دائم، لأن حذف المجلد أو نقله يوقف الإضافة.
-3. افتح `chrome://extensions` في المتصفح.
-4. فعّل **Developer mode** (وضع مطوّر البرامج).
-5. اضغط **Load unpacked** (تحميل إضافة غير معبأة)، ثم اختر المجلد الذي يحتوي على الملف `manifest.json`.
+**ثانيًا: أضفه إلى Chrome**
 
-### التحديث
+<img src="docs/images/install-steps.png" alt="رسم توضيحي لصفحة الإضافات في Chrome، عليه أرقام الخطوات الثلاث">
 
-التحديث يدوي: نزّل الإصدار الجديد، واستبدل به محتوى المجلد نفسه، ثم اضغط زر إعادة التحميل في بطاقة الإضافة داخل `chrome://extensions`.
+1. اكتب `chrome://extensions` في شريط العنوان واضغط Enter.
+2. فعّل **Developer mode** (وضع مطوّر البرامج) في الزاوية العلوية.
+3. اضغط **Load unpacked** (تحميل إضافة غير معبأة)، واختر المجلد الذي استخرجته.
 
-### الخصوصية
+افتح الآن أي محادثة عربية في موقع مدعوم. إن كانت مفتوحة من قبل ولم تتغير، فأعد تحميل الصفحة.
 
-تعمل الإضافة داخل متصفحك فقط. تقرأ نص الصفحة لتحديد اتجاهه، ولا تجمع أي بيانات ولا تحفظ محادثاتك ولا ترسلها إلى أي جهة. وتقتصر صلاحياتها على المواقع المدعومة، وعلى الصفحة الحالية عند الضغط على أيقونتها.
+## المواقع المدعومة
 
-### إذا لم تعمل
+<table>
+<tr><td>Claude</td><td>ChatGPT</td></tr>
+<tr><td>Gemini</td><td>Google AI Studio</td></tr>
+<tr><td>Google AI Mode</td><td>NotebookLM / Gemini Notebook</td></tr>
+<tr><td>Google Antigravity</td><td>GenSpark</td></tr>
+</table>
 
-- أعد تحميل الصفحة.
-- من تفاصيل الإضافة في `chrome://extensions`، تأكد من أن **Site access** (الوصول إلى الموقع) يسمح لها بالعمل على الموقع.
-- إن استمرت المشكلة، فافتح بلاغًا في تبويب Issues واذكر اسم الموقع، ولا ترفق محادثات خاصة.
+## الخصوصية
+
+تعمل الإضافة داخل متصفحك فقط. تقرأ نص الصفحة لتحديد اتجاهه، ولا تحفظ محادثاتك ولا ترسلها إلى أي جهة. وتقتصر صلاحياتها على المواقع المدعومة، وعلى الصفحة الحالية عند الضغط على أيقونتها.
+
+## أسئلة شائعة
+
+<details>
+<summary><b>الإضافة لا تعمل، ماذا أفعل؟</b></summary>
+
+1. أعد تحميل الصفحة.
+2. افتح `chrome://extensions`، ثم **Details** (التفاصيل) في بطاقة الإضافة، وتأكد من أن **Site access** (الوصول إلى الموقع) يسمح لها بالعمل على الموقع.
+3. إن استمرت المشكلة، [فأخبرنا بها](../../issues) واذكر اسم الموقع. لا ترفق محادثات خاصة.
+
+</details>
+
+<details>
+<summary><b>ظهرت رسالة أن ملف manifest مفقود</b></summary>
+
+اخترت مجلدًا غير الصحيح. افتح المجلد الذي استخرجته حتى ترى بداخله الملف `manifest.json`، ثم اختر ذلك المجلد نفسه.
+
+</details>
+
+<details>
+<summary><b>كيف أحدّث الإضافة؟</b></summary>
+
+التحديث يدوي: نزّل الإصدار الجديد، وضع ملفاته مكان الملفات القديمة في المجلد نفسه، ثم اضغط زر إعادة التحميل في بطاقة الإضافة داخل `chrome://extensions`.
+
+</details>
+
+<details>
+<summary><b>هل تعمل على الهاتف؟</b></summary>
+
+لا، فمتصفح Chrome على الهاتف لا يدعم الإضافات.
+
+</details>
+
+---
+
+للمطوّرين: [التوثيق التقني](DOCUMENTATION.md) (بالإنجليزية) · [رخصة MIT](LICENSE)
+
+مشروع مستقل، غير تابع للشركات المالكة للمواقع المدعومة.
 
 </div>
-
----
-
-## English
-
-A Chrome extension that fixes the text direction of Arabic, and mixed Arabic and English, on AI chat sites.
-
-### What it does
-
-- Shows Arabic paragraphs right-to-left and leaves English left-to-right.
-- Fixes headings, lists and tables, including the column order of Arabic tables.
-- Works while a reply is still streaming.
-- Keeps code blocks left-to-right and does not touch the input box.
-
-### Supported sites
-
-Claude, ChatGPT, Gemini, Google AI Studio, Google Search AI Mode, NotebookLM / Gemini Notebook, Google Antigravity, and GenSpark.
-
-### Install
-
-1. Download the ZIP from the [latest release](../../releases/latest).
-2. Extract it to a permanent folder. The extension stops working if the folder is moved or deleted.
-3. Open `chrome://extensions`.
-4. Turn on **Developer mode**.
-5. Click **Load unpacked** and select the folder that contains `manifest.json`.
-
-### Update
-
-Updates are manual: download the new release, replace the contents of the same folder, then click the reload button on the extension's card in `chrome://extensions`.
-
-### Privacy
-
-The extension runs only in your browser. It reads page text to work out its direction. It does not collect data, store your conversations, or send them anywhere. Its permissions cover only the supported sites, plus the current page when you click its icon.
-
-### If it does not work
-
-- Reload the page.
-- In the extension's details at `chrome://extensions`, check that **Site access** allows it on that site.
-- Still broken? Open an issue naming the site. Please do not attach private conversations.
-
-### Development
-
-There is no build step. See [DOCUMENTATION.md](DOCUMENTATION.md) for how it works and how to add a site.
-
----
-
-[MIT License](LICENSE). This is an independent project, not affiliated with or endorsed by the companies whose sites it supports.

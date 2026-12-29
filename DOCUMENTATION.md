@@ -26,7 +26,8 @@ Design goals:
 | `content.js` | All logic: language detection, `dir` assignment, MutationObserver for live updates. |
 | `styles.css` | Alignment rules keyed off the `dir` attribute. |
 | `icons/` | Extension icons (16, 48, 128 px). |
-| `README.md` | Installation and usage, in Arabic and English. |
+| `README.md`, `README.en.md` | The project page and installation guide, in Arabic and English. |
+| `docs/images/` | Images used by the two README files. |
 | `LICENSE` | MIT license. |
 | `DOCUMENTATION.md` | This file. |
 
