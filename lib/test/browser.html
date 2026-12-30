@@ -38,6 +38,18 @@ const tests = {
     const [first, second] = stage.querySelectorAll('th');
     equal(first.getBoundingClientRect().left > second.getBoundingClientRect().left, true, 'first column on the right');
   },
+  'paragraphs inside cells line up with their column'({ stage, $, dir }) {
+    // ChatGPT wraps the text of every cell in a <p>.
+    stage.innerHTML = '<table id="ar"><tr><th><p>الاسم</p></th><th><p>التوضيح بالعربية</p></th></tr><tr><td><p>المطار</p></td><td><p>Airport (main).</p></td></tr></table>' +
+      '<table id="en"><tr><th><p>Name</p></th><th><p>What the name means when you translate it</p></th></tr><tr><td><p>Airport</p></td><td><p>مطار</p></td></tr></table><p id="out">Outside</p>';
+    applyDirection(stage);
+    equal(dir('#ar'), 'rtl'); equal(dir('#en'), 'ltr');
+    for (const p of stage.querySelectorAll('#ar p')) equal(getComputedStyle(p).textAlign, 'right', p.textContent);
+    for (const p of stage.querySelectorAll('#en p')) equal(getComputedStyle(p).textAlign, 'left', p.textContent);
+    // Lined up, but still read in its own direction, so the full stop stays put.
+    equal(dir('#ar tr:last-child td:last-child p'), 'ltr');
+    equal(getComputedStyle($('#out')).textAlign === 'right', false, 'text outside a table');
+  },
   'a nested table is judged on its own'({ stage, $, dir }) {
     stage.innerHTML = '<table id="o"><tr><td>نص عربي طويل هنا في الجدول<table id="i"><tr><td>English only</td></tr></table></td></tr></table>';
     applyDirection(stage);

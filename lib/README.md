@@ -11,7 +11,7 @@ It is the engine of the [Nasaq RTL extension](../README.en.md). Not on npm yet: 
 The browser's `dir="auto"` looks only at the first letter. This library also handles:
 
 - **Arabic that opens in English.** `React مكتبة لبناء الواجهات` is Arabic, but `dir="auto"` makes it left-to-right.
-- **Tables.** One direction for the whole table, so the columns run the right way and cells line up.
+- **Tables.** One direction for the whole table, so the columns run the right way and cells line up. If your cells contain `<p>` tags, include `style.css` for the alignment.
 - **Streaming.** A paragraph does not flip back and forth as words arrive.
 - **Code.** Blocks stay left-to-right, and inline code does not flip the brackets around it.
 - **Markup without paragraphs.** Lines of Arabic in plain `div` and `span` elements are found from the page layout.

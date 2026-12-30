@@ -29,3 +29,15 @@
   margin-left: auto;
   margin-right: 0;
 }
+
+/*
+ * Paragraphs inside a cell keep their own direction, so an English sentence
+ * still reads correctly, but line up with their column.
+ */
+:where(th, td):where([dir="rtl"]) > :where(p) {
+  text-align: right;
+}
+
+:where(th, td):where([dir="ltr"]) > :where(p) {
+  text-align: left;
+}

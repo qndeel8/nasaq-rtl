@@ -89,6 +89,19 @@ table[dir="ltr"] {
 }
 
 /*
+ * ChatGPT wraps the text of every cell in a <p>, which gets its own dir. Keep
+ * that, so an English sentence still reads correctly, but line the text up
+ * with its column: "Airport" used to sit at the far edge from its heading.
+ */
+:is(th, td)[dir="rtl"] > p {
+  text-align: right !important;
+}
+
+:is(th, td)[dir="ltr"] > p {
+  text-align: left !important;
+}
+
+/*
  * RTL bullet points alignment fix. Keyed off the items content.js marked,
  * not :dir(), so a list in a page that is RTL on its own is left alone.
  */

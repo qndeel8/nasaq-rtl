@@ -104,7 +104,7 @@ Why not just use `dir="auto"` everywhere? Because the browser's `auto` heuristic
 ### 3.4 Applying the result (`applyTextBlock`)
 
 - Skips code, menus and sidebars.
-- Gives a table one direction and copies it to every cell, because direction decides the column order.
+- Gives a table one direction and copies it to every cell, because direction decides the column order. A paragraph inside a cell (ChatGPT) keeps its own direction, and the CSS lines it up with its column.
 - Computes the target direction.
 - Writes `dir` only if it differs from the current value (avoids needless mutations and MutationObserver echo).
 - For any custom container it also sets inline `style.textAlign`, because some host stylesheets set `text-align` with higher specificity than the extension's CSS.
