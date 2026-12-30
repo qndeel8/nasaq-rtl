@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Nasaq RTL"
+abstract: "Fixes the direction of Arabic text mixed with English: a Chrome extension for AI chats, and a JavaScript library for any web page."
+type: software
+authors:
+  - family-names: "Qndeel"
+    given-names: "Abdulrahman H."
+version: "1.9.0"
+license: Apache-2.0

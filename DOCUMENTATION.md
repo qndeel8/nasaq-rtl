@@ -30,7 +30,8 @@ Design goals:
 | `README.md`, `README.en.md` | The project page and installation guide, in Arabic and English. |
 | `docs/images/` | Images used by the two README files. |
 | `CHANGELOG.md` | What changed in each version. |
-| `LICENSE` | MIT license. |
+| `LICENSE`, `NOTICE` | Apache 2.0 license and the attribution that redistributors must keep. `lib/` holds copies for the npm package. |
+| `CITATION.cff` | Adds "Cite this repository" on GitHub. |
 | `DOCUMENTATION.md` | This file. |
 
 The extension loads `lib/nasaq-rtl.global.js`, which is generated from `lib/index.js`. After editing `index.js`, run `npm run build` in `lib/`; a test fails if you forget. There is no other build step. Permissions are `scripting` and `activeTab` (both used only by `background.js`), plus host permissions identical to the content-script matches. Load the folder directly as an unpacked extension.

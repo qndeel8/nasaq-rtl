@@ -102,6 +102,8 @@ No. Chrome on phones does not support extensions.
 
 ---
 
-For developers: [library guide](lib/README.md) · [technical documentation](DOCUMENTATION.md) · [changelog](CHANGELOG.md) · [MIT License](LICENSE)
+For developers: [library guide](lib/README.md) · [technical documentation](DOCUMENTATION.md) · [changelog](CHANGELOG.md) · [Apache 2.0 license](LICENSE)
+
+Created by **Abdulrahman H. Qndeel**. You may use and change it, commercially too. If you redistribute it, keep the copyright and the [NOTICE](NOTICE) file.
 
 An independent project, not affiliated with the companies whose sites it supports.

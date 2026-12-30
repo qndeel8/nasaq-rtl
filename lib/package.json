@@ -35,11 +35,13 @@
     "index.js",
     "index.d.ts",
     "nasaq-rtl.global.js",
-    "style.css"
+    "style.css",
+    "NOTICE"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test"
   },
-  "license": "MIT"
+  "license": "Apache-2.0",
+  "author": "Abdulrahman H. Qndeel"
 }

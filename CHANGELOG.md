@@ -9,7 +9,7 @@ First public release, under a new name: Nasaq RTL.
 - A paragraph no longer flips direction back and forth while a reply streams in.
 - A line that starts in Arabic and turns out to be English no longer stays right-to-left.
 - Fixed definition lists, which were missed on page load.
-- Added the project page in Arabic and English, and the MIT license.
+- Added the project page in Arabic and English, and the Apache 2.0 license.
 
 ## 1.8.1 (2026-12-29)
 

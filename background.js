@@ -1,3 +1,4 @@
+/*! Nasaq RTL | Copyright 2026 Abdulrahman H. Qndeel | Apache-2.0 */
 /**
  * Nasaq RTL extension: background worker.
  *

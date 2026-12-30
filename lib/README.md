@@ -92,3 +92,7 @@ Open [example/index.html](example/index.html) in a browser to see it work on a s
 npm run build   # after editing index.js: rewrites nasaq-rtl.global.js
 npm test        # Node tests, plus browser tests in your installed Chrome or Edge
 ```
+
+## License
+
+[Apache 2.0](LICENSE). Copyright 2026 Abdulrahman H. Qndeel. You may use it in commercial products. If you redistribute it, keep the copyright and the [NOTICE](NOTICE) file.
