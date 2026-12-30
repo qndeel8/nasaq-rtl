@@ -23,7 +23,8 @@ Design goals:
 |---|---|
 | `manifest.json` | Manifest V3. Declares the sites the extension runs on, injects `content.js` + `styles.css`, registers the background worker, and points to the icons via the `icons` field. |
 | `background.js` | Injects the content script into tabs that were already open when the extension was installed, updated, or granted site access, so those tabs do not need a reload. |
-| `content.js` | All logic: language detection, `dir` assignment, MutationObserver for live updates. |
+| `lib/` | The direction logic as a standalone library: language detection, `dir` assignment, live updates. See [lib/README.md](lib/README.md). |
+| `content.js` | What is specific to the supported sites: their containers, sidebars, and Google AI Mode. Starts the library. |
 | `styles.css` | Alignment rules keyed off the `dir` attribute. |
 | `icons/` | Extension icons (16, 48, 128 px). |
 | `README.md`, `README.en.md` | The project page and installation guide, in Arabic and English. |
@@ -32,7 +33,7 @@ Design goals:
 | `LICENSE` | MIT license. |
 | `DOCUMENTATION.md` | This file. |
 
-There is no build step and no bundler. Permissions are `scripting` and `activeTab` (both used only by `background.js`), plus host permissions identical to the content-script matches. Load the folder directly as an unpacked extension.
+The extension loads `lib/auto-rtl.global.js`, which is generated from `lib/index.js`. After editing `index.js`, run `npm run build` in `lib/`; a test fails if you forget. There is no other build step. Permissions are `scripting` and `activeTab` (both used only by `background.js`), plus host permissions identical to the content-script matches. Load the folder directly as an unpacked extension.
 
 ---
 
@@ -64,60 +65,62 @@ Google is a separate `content_scripts` entry with `include_globs: ["*udm=50*"]`,
 
 **"I have to reload the tab before it works."** If clicking the toolbar icon shows Chrome's *"Reload this page to apply your updated settings on this site"*, the extension's site access is set to *On click* (or the site is not allowed). Chrome then withholds the content script until the user clicks, and asks for a reload after that. Fix it at `chrome://extensions` → the extension → *Details* → *Site access* → *On all sites* (meaning all sites in the list above, not the whole web). Since 1.5.0 `background.js` also injects into the current tab when the icon is clicked, and into open tabs when access is granted, so the reload is usually not needed even in *On click* mode.
 
-### 3.2 Which elements are targeted (`content.js`)
+### 3.2 Which elements are targeted (`lib/index.js`)
 
 Four kinds of element:
 
-1. **Standard block tags**: `P, LI, H1–H6, BLOCKQUOTE, TABLE, TH, TD, DT, DD` (`TEXT_BLOCK_ELEMENTS` set, and the selector string in `processContainer`). These cover Claude.ai, ChatGPT, Gemini, and GenSpark, which render Markdown into normal HTML.
-2. **Site-specific containers**: some sites wrap body text in a `div` instead of a block tag. These live in the `CUSTOM_BLOCK_SELECTORS` array, which `isCustomBlock(el)` matches against and `processContainer` appends to its selector string. Current entries:
+1. **Standard block tags**: `P, LI, H1–H6, BLOCKQUOTE, TABLE, TH, TD, DT, DD` (`TEXT_BLOCKS`). These cover Claude.ai, ChatGPT, Gemini, and GenSpark, which render Markdown into normal HTML.
+2. **Site-specific containers**: some sites wrap body text in a `div` instead of a block tag. These live in the `SITE_BLOCKS` array in `content.js`, which is passed to the library as `blocks`. Current entries:
    - `div.paragraph` — NotebookLM / Gemini Notebook renders each paragraph as `<div class="paragraph"><span>…</span></div>`.
    - `div.follow-up-text` — Gemini renders its follow-up suggestion line here.
-   - `[data-testid="user-message-content"] > div` — Google Antigravity's user message. The text sits in inline spans under this div, and the site's own `dir="auto"` picks LTR for a message that opens in English even when most of it is Arabic. Its alignment is set inline by `applyTextDirection`, so it has no CSS rule.
+   - `[data-testid="user-message-content"] > div` — Google Antigravity's user message. The text sits in inline spans under this div, and the site's own `dir="auto"` picks LTR for a message that opens in English even when most of it is Arabic. Its alignment is set inline by the library, so it has no CSS rule.
 
    Adding a container means adding one selector to that array plus a matching CSS rule in `styles.css`.
 
 3. **Implicit blocks** (since 1.4.3): elements that hold a line of text without being a block tag or a known container. Claude's step cards render each step as `<span>title</span><span>body</span>` inside a flex column; the browser blockifies those spans, so each one owns a full line while matching no selector at all. `isImplicitBlock(el)` recognises them by inspecting the layout instead of the markup: the element is a `SPAN` or `DIV`, holds Arabic text in a direct child text node, and its computed `display` is not `inline*`, `contents`, or `none`. No selector list to maintain, so a card UI that changes its class names keeps working.
 
-   These are inferred rather than known to be paragraphs, so `planInferredBlock` is deliberately one-way for them: it only ever sets `dir="rtl"`, and never writes `ltr`/`auto` onto host markup that was already laying out correctly. It also leaves `text-align` alone unless the host set an explicit `left` — a computed value of `start` already follows the `dir` we just set, and a centered title should stay centered.
+   These are inferred rather than known to be paragraphs, so `planInferred` is deliberately one-way for them: it only ever sets `dir="rtl"`, never `ltr`/`auto`, onto host markup that was already laying out correctly. If the text later turns out to be English, the original `dir` is put back. It also leaves `text-align` alone unless the host set an explicit `left` — a computed value of `start` already follows the `dir` we just set, and a centered title should stay centered.
 
-4. **Leaf blocks** (since 1.5.0, Google AI Mode only, `USE_LEAF_BLOCKS`): Google renders its answer as obfuscated divs and sets its own `dir` on the whole reply, sometimes wrongly (a shared Arabic thread came back as `dir="ltr"`). `isLeafBlock` picks every `SPAN`/`DIV` that generates a block box and has no block-level child box. Children with `display: contents` are looked through, because Google wraps the whole reply that way. Each leaf is judged on its own text in **both** directions, so English source cards stay LTR inside an Arabic answer and Arabic paragraphs go RTL inside a reply Google marked LTR.
+4. **Leaf blocks** (since 1.5.0, Google AI Mode only, the `leafBlocks` option): Google renders its answer as obfuscated divs and sets its own `dir` on the whole reply, sometimes wrongly (a shared Arabic thread came back as `dir="ltr"`). `isLeafBlock` picks every `SPAN`/`DIV` that generates a block box and has no block-level child box. Children with `display: contents` are looked through, because Google wraps the whole reply that way. Each leaf is judged on its own text in **both** directions, so English source cards stay LTR inside an Arabic answer and Arabic paragraphs go RTL inside a reply Google marked LTR.
 
-Implicit and leaf blocks are measured first and written after (`planInferredBlock` → `applyInferredBlock`). Alternating `getComputedStyle` reads with `dir` writes forced a style recalculation per element: ~460 ms for one pass over a Google AI Mode thread, ~90 ms in two phases.
+Implicit and leaf blocks are measured first and written after (`planInferred` → `applyInferred`). Alternating `getComputedStyle` reads with `dir` writes forced a style recalculation per element: ~460 ms for one pass over a Google AI Mode thread, ~90 ms in two phases.
 
-Elements that are never modified: `PRE, CODE, TEXTAREA, INPUT, BUTTON, A, SPAN` (`IGNORE_ELEMENTS`), plus anything with a `<pre>` or `<code>` ancestor. This protects code blocks and the user's input box.
+Never modified: `<pre>`, `<code>`, anything inside them (`ALWAYS_SKIP`), inline elements, and plain `<textarea>` and `<input>` fields. Rich text editors built from `<p>` elements do get a direction, so Arabic aligns right while you type in them.
 
-**App chrome is skipped** (since 1.5.0): anything inside `UI_CHROME_SELECTOR` (`nav`, `[role=navigation]`, menus, listboxes, tooltips, Claude's `[data-testid="sidebar"]`, ChatGPT's `#app-shell-sidebar`, Gemini's side navigation, AI Studio's `ms-playground-toolbar`). The sidebar chat list is made of `<li>` items, and before this they got `dir` plus the paragraph styles (right alignment, `line-height: 1.8`), which bent the sidebar out of shape. Inferred blocks inside controls (`CONTROL_SELECTOR`: buttons, tabs, menu items, options) are skipped too.
+**App chrome is skipped** (since 1.5.0): anything inside the library's `DEFAULT_SKIP` (`nav`, `[role=navigation]`, menus, listboxes, tooltips) or `SITE_CHROME` in `content.js` (Claude's `[data-testid="sidebar"]`, ChatGPT's `#app-shell-sidebar`, Gemini's side navigation, AI Studio's `ms-playground-toolbar`). The sidebar chat list is made of `<li>` items, and before this they got `dir` plus the paragraph styles (right alignment, `line-height: 1.8`), which bent the sidebar out of shape. Inferred blocks inside controls (`CONTROLS`: buttons, tabs, menu items, options) are skipped too.
 
-### 3.3 Direction detection (`determineDirection`)
+### 3.3 Direction detection (`detectDirection`)
 
 Input: the element's full `textContent`. Output: `'rtl'`, `'ltr'`, or `null`.
 
 1. Find the first Latin or Arabic letter (`/[A-Za-z\u0600-\u06FF]/`).
 2. If it is Arabic → `rtl`. A paragraph that opens in Arabic is treated as Arabic regardless of what follows.
-3. If it is Latin → count words containing Arabic letters vs. words containing Latin letters. If Arabic words are ≥ 20 % of the total (`ARABIC_WORD_RATIO_THRESHOLD`) → `rtl`, otherwise `ltr`.
+3. If it is Latin → count words containing Arabic letters vs. words containing Latin letters. If Arabic words are ≥ 20 % of the total (the `threshold` option) → `rtl`, otherwise `ltr`.
 4. If there are no letters at all (numbers, symbols, empty) → `null`, and the caller falls back to `dir="auto"`.
 
 Why not just use `dir="auto"` everywhere? Because the browser's `auto` heuristic looks only at the first strongly-directional character. A paragraph like `Python هي لغة برمجة…` would render LTR. The word-ratio rule fixes that.
 
-### 3.4 Applying the result (`applyTextDirection`)
+### 3.4 Applying the result (`applyTextBlock`)
 
-- Skips ignored tags and code-block descendants.
+- Skips code, menus and sidebars.
+- Gives a table one direction and copies it to every cell, because direction decides the column order.
 - Computes the target direction.
 - Writes `dir` only if it differs from the current value (avoids needless mutations and MutationObserver echo).
-- For any `CUSTOM_BLOCK_SELECTORS` container it also sets inline `style.textAlign`, because some host stylesheets set `text-align` with higher specificity than the extension's CSS.
+- For any custom container it also sets inline `style.textAlign`, because some host stylesheets set `text-align` with higher specificity than the extension's CSS.
 
 ### 3.5 Keeping up with streaming (`MutationObserver`)
 
 On init the whole `document.body` is processed once. Then a single `MutationObserver` watches `document.body` with `childList`, `subtree`, and `characterData`.
 
-- Added element nodes → processed as a container (the node itself plus any target descendants).
-- Added/changed text nodes → their parent is processed. Some sites nest the text one level deeper (NotebookLM uses `span > div.paragraph`), so the code also walks up with `closest(CUSTOM_BLOCK_SELECTORS.join(', '))`.
+- Added elements → the nearest block that owns the line is processed, then every target inside the element.
+- Added or changed text → the same, starting from its parent (`processChanged`). The enclosing table or custom container is processed too, however deep the text is nested.
+- While text is arriving, a block changes direction at most once (`detectWhileStreaming`): one that opened in English needs two Arabic words before it turns, and one that turned stays that way until the settle pass.
 
-All mutations within one frame are collected in a `Set` and flushed in a single `requestAnimationFrame` callback (`scheduleProcess` / `flushPendingNodes`). This keeps CPU usage low during fast token streaming and deduplicates repeated hits on the same element. Each node is processed in its own `try`, so one failure does not drop the rest of the batch.
+All mutations within one frame are collected in a `Set` and flushed in a single `requestAnimationFrame` callback (`queue` / `flush`). This keeps CPU usage low during fast token streaming and deduplicates repeated hits on the same element. Each node is processed in its own `try`, so one failure does not drop the rest of the batch.
 
-A **settle pass** (since 1.5.0) re-processes the whole page 400 ms after a burst of mutations ends, and at least every 2 s while one keeps going. It also runs when a hidden tab becomes visible (`requestAnimationFrame` does not fire in hidden tabs) and on `popstate`. It catches anything the incremental path missed, which before needed a page reload.
+A **settle pass** (since 1.5.0) re-processes the whole page 400 ms after a burst of mutations ends and makes the final decision for each block. A long stream also gets a full pass every 2 s. It also runs when a hidden tab becomes visible (`requestAnimationFrame` does not fire in hidden tabs) and on `popstate`. It catches anything the incremental path missed, which before needed a page reload.
 
-**Re-injection.** `background.js` may inject `content.js` into a page where an older copy already runs (content scripts outlive an extension reload). Each copy writes its own token to `document.documentElement.dataset.aiChatRtlInstance`; a copy that finds a different token there disconnects its observer and stops.
+**Re-injection.** `background.js` may inject `content.js` into a page where an older copy already runs (content scripts outlive an extension reload). Each copy writes its own token to `document.documentElement.dataset.aiChatRtlInstance`; a copy that finds a different token there disconnects and stops.
 
 ### 3.6 Styling (`styles.css`)
 
@@ -128,7 +131,7 @@ A **settle pass** (since 1.5.0) re-processes the whole page 400 ms after a burst
 - `ul:has(> li[dir="rtl"])`, same for `ol` → swap list padding to the right side.
 - `ms-cmark-node > :is(ul, ol)…` → list padding for AI Studio, whose own list padding is more specific than the generic rule.
 - `.system-instructions-card .subtitle` → AI Studio's system instructions preview. It is prose inside a `<button>`, which `content.js` skips, so `unicode-bidi: plaintext` resolves its direction in CSS alone.
-- `div.paragraph[dir=…]` and `div.follow-up-text[dir=…]` → same rules for the custom containers, using attribute selectors instead of `:dir()` because the attribute is set dynamically. Keep this list in sync with `CUSTOM_BLOCK_SELECTORS`.
+- `div.paragraph[dir=…]` and `div.follow-up-text[dir=…]` → same rules for the custom containers, using attribute selectors instead of `:dir()` because the attribute is set dynamically. Keep this list in sync with `SITE_BLOCKS`.
 
 ---
 
@@ -136,7 +139,7 @@ A **settle pass** (since 1.5.0) re-processes the whole page 400 ms after a burst
 
 ### 4.1 "The extension stopped working on site X" — checklist
 
-1. **Open DevTools → Console on the site.** Look for `[AI Chat RTL] Extensions initialized…`.
+1. **Open DevTools → Console on the site.** Look for `[AI Chat RTL] Extension initialized.`.
    - **Not present** → the content script is not injected. Almost always the site's domain changed or it redirects to a new domain. Check the address bar, then add the new pattern to both `matches` and `host_permissions` in `manifest.json`. You can confirm a redirect without logging in:
      ```bash
      curl -sI https://old-domain.example/ | grep -i location
@@ -144,9 +147,8 @@ A **settle pass** (since 1.5.0) re-processes the whole page 400 ms after a burst
    - **Present** → the script runs but does not find the right elements. Go to step 2.
 2. **Inspect a chat paragraph** (right-click → Inspect). Note the tag and class names wrapping a single paragraph of the assistant's reply.
    - If it is a standard tag (`p`, `li`, …) but has no `dir` attribute, something is stripping or overriding it; check for a `dir` set higher up or CSS `direction` rules with `!important`.
-   - If it is a new custom container (e.g. `div.message-text`), add its selector to `CUSTOM_BLOCK_SELECTORS` in `content.js` and a matching attribute rule in `styles.css`. No other code change is needed.
-3. **Check the text-node path.** If text streams into a nested `span` inside the new container, update the `closest(...)` lookup in `processNode`.
-4. **Reload the extension** at `chrome://extensions` (Reload button) and hard-refresh the site.
+   - If it is a new custom container (e.g. `div.message-text`), add its selector to `SITE_BLOCKS` in `content.js` and a matching attribute rule in `styles.css`. No other code change is needed.
+3. **Reload the extension** at `chrome://extensions` (Reload button) and hard-refresh the site.
 
 ### 4.2 Adding a new site
 
@@ -158,8 +160,8 @@ A **settle pass** (since 1.5.0) re-processes the whole page 400 ms after a burst
 
 ### 4.3 Tuning detection
 
-- The Arabic-word threshold is `ARABIC_WORD_RATIO_THRESHOLD` (currently `0.2`), used by `determineDirection`. Raise it to be more conservative (fewer paragraphs flip to RTL), lower it to be more aggressive. It only applies to blocks that *start* with a Latin letter; anything starting with an Arabic letter is RTL unconditionally.
-- The Unicode range `U+0600–U+06FF` covers Arabic, Persian, and Urdu letters. To support Hebrew, add `U+0590–U+05FF` to every regex in `content.js` that uses the Arabic range.
+- The Arabic-word threshold is `DEFAULT_THRESHOLD` in `lib/index.js` (currently `0.2`), used by `detectDirection`. Raise it to be more conservative (fewer paragraphs flip to RTL), lower it to be more aggressive. It only applies to blocks that *start* with a Latin letter; anything starting with an Arabic letter is RTL unconditionally.
+- The Unicode range `U+0600–U+06FF` covers Arabic, Persian, and Urdu letters. To support Hebrew, add `U+0590–U+05FF` to the regexes at the top of `lib/index.js`.
 
 ### 4.4 Things to avoid
 
@@ -168,9 +170,11 @@ A **settle pass** (since 1.5.0) re-processes the whole page 400 ms after a burst
 - Do not process on every mutation synchronously; keep the `requestAnimationFrame` batching.
 - Keep `host_permissions` identical to the content-script matches. They exist only so `background.js` can inject into already-open tabs; do not widen them.
 
-### 4.5 Manual test cases
+### 4.5 Tests
 
-After any change, verify on each site:
+Run `npm test` in `lib/`. It checks the language detection in Node and the page behavior in an installed Chrome or Edge.
+
+The tests cannot see the real sites, so after any change also verify on each one:
 
 | Input | Expected |
 |---|---|
@@ -181,7 +185,7 @@ After any change, verify on each site:
 | Code block containing Arabic comments | Unchanged, LTR |
 | Bulleted list in Arabic | Bullets on the right, items right-aligned |
 | Long streamed answer | Direction applied while streaming, no flicker |
-| Typing Arabic in the input box | Input box untouched by the extension |
+| Typing Arabic in the input box | Text is entered normally; in rich editors it aligns right |
 
 ---
 

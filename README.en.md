@@ -14,7 +14,7 @@
 
 ![The same Arabic reply before and after: text, table columns and bullets move to the right](docs/images/before-after.png)
 
-The same text without and with the extension. It fixes paragraphs, headings, lists and tables while a reply is streaming. Code blocks stay left-to-right and the input box is not touched.
+The same text without and with the extension. It fixes paragraphs, headings, lists and tables while a reply is streaming. Code blocks stay left-to-right.
 
 ## Install
 
@@ -83,6 +83,6 @@ No. Chrome on phones does not support extensions.
 
 ---
 
-For developers: [technical documentation](DOCUMENTATION.md) · [changelog](CHANGELOG.md) · [MIT License](LICENSE)
+For developers: [a library to fix direction in your own product](lib/README.md) · [technical documentation](DOCUMENTATION.md) · [changelog](CHANGELOG.md) · [MIT License](LICENSE)
 
 An independent project, not affiliated with the companies whose sites it supports.

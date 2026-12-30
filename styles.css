@@ -123,7 +123,7 @@ ms-cmark-node > :is(ul, ol):has(> li[dir="rtl"], > ms-cmark-node > li[dir="rtl"]
  *   div.paragraph      NotebookLM / Gemini Notebook chat paragraphs
  *   div.follow-up-text Gemini follow-up suggestion chips
  * These use attribute selectors instead of :dir() because content.js sets the
- * attribute dynamically. Keep this list in sync with CUSTOM_BLOCK_SELECTORS.
+ * attribute dynamically. Keep this list in sync with SITE_BLOCKS.
  */
 div.paragraph[dir="rtl"],
 div.follow-up-text[dir="rtl"] {

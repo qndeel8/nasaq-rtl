@@ -53,6 +53,7 @@
         "https://aistudio.google.com/*"
       ],
       "js": [
+        "lib/auto-rtl.global.js",
         "content.js"
       ],
       "css": [
@@ -69,6 +70,7 @@
         "*udm=50*"
       ],
       "js": [
+        "lib/auto-rtl.global.js",
         "content.js"
       ],
       "css": [

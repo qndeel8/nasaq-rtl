@@ -1,0 +1,171 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>auto-rtl browser tests</title>
+<link rel="stylesheet" href="../style.css">
+<div id="stages"></div>
+<pre id="results">running</pre>
+<script src="../auto-rtl.global.js"></script>
+<script>
+const { applyDirection, observeDirection } = AutoRtl;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const equal = (actual, expected, what = 'value') => {
+  if (actual !== expected) throw new Error(`${what}: expected ${expected}, got ${actual}`);
+};
+
+/** Streams text into el one word at a time and returns the directions seen. */
+async function stream(el, text, readDir) {
+  const seen = [];
+  const node = el.appendChild(document.createTextNode(''));
+  for (const word of text.split(' ')) {
+    node.nodeValue += (node.nodeValue ? ' ' : '') + word;
+    await sleep(40);
+    const now = readDir();
+    if (seen.at(-1) !== now) seen.push(now);
+  }
+  return seen;
+}
+
+const tests = {
+  'paragraphs get their own direction'({ stage, $, dir }) {
+    stage.innerHTML = '<p id="a">مرحبا بك</p><p id="b">Hello there</p><p id="c">123</p>';
+    applyDirection(stage);
+    equal(dir('#a'), 'rtl'); equal(dir('#b'), 'ltr'); equal(dir('#c'), 'auto');
+  },
+  'a table has one direction and its cells follow'({ stage, $, dir }) {
+    stage.innerHTML = '<table><tr><th>الأداة</th><th>الوصف</th></tr><tr><td>GA</td><td>تحليل المواقع</td></tr></table>';
+    applyDirection(stage);
+    for (const el of stage.querySelectorAll('table, th, td')) equal(el.getAttribute('dir'), 'rtl', el.tagName);
+    const [first, second] = stage.querySelectorAll('th');
+    equal(first.getBoundingClientRect().left > second.getBoundingClientRect().left, true, 'first column on the right');
+  },
+  'a nested table is judged on its own'({ stage, $, dir }) {
+    stage.innerHTML = '<table id="o"><tr><td>نص عربي طويل هنا في الجدول<table id="i"><tr><td>English only</td></tr></table></td></tr></table>';
+    applyDirection(stage);
+    equal(dir('#o'), 'rtl'); equal(dir('#i'), 'ltr'); equal(dir('#i td'), 'ltr');
+  },
+  'code is left alone'({ stage, $, dir }) {
+    stage.innerHTML = '<pre><p>تعليق عربي</p></pre><p>استخدم <code>npm run</code> (<code>dev</code>)</p>';
+    applyDirection(stage);
+    equal(dir('pre p'), null); equal(dir('code'), null);
+    equal(getComputedStyle($('p code')).unicodeBidi, 'plaintext');
+    equal(getComputedStyle($('pre')).direction, 'ltr');
+  },
+  'inline spans are left alone, block-level ones are fixed'({ stage, $, dir }) {
+    stage.innerHTML = '<p>نص <span id="in">داخلي</span></p><div style="display:flex;flex-direction:column"><span id="block">عنوان الخطوة.</span></div>';
+    applyDirection(stage);
+    equal(dir('#in'), null); equal(dir('#block'), 'rtl');
+  },
+  'an English div is not touched'({ stage, $, dir }) {
+    stage.innerHTML = '<div id="d">Settings</div>';
+    applyDirection(stage);
+    equal(dir('#d'), null);
+  },
+  'navigation, skip and data-no-auto-rtl are left alone'({ stage, $, dir }) {
+    stage.innerHTML = '<nav><li>محادثة</li></nav><div class="menu"><p>قائمة</p></div><div data-no-auto-rtl><p id="x">نص</p></div>';
+    applyDirection(stage, { skip: '.menu' });
+    equal(dir('li'), null); equal(dir('.menu p'), null); equal(dir('#x'), null);
+  },
+  'custom blocks are judged as paragraphs'({ stage, $, dir }) {
+    stage.innerHTML = '<div class="msg"><span>Hello يا صديقي العزيز</span></div>';
+    applyDirection(stage, { blocks: ['.msg'] });
+    equal(dir('.msg'), 'rtl'); equal($('.msg').style.textAlign, 'right');
+  },
+  'leafBlocks judges every line in both directions'({ stage, $, dir }) {
+    stage.innerHTML = '<div id="w" dir="ltr"><div id="a">إجابة عربية</div><div id="b">English source</div></div>';
+    applyDirection(stage, { leafBlocks: true });
+    equal(dir('#a'), 'rtl'); equal(dir('#b'), 'ltr'); equal(dir('#w'), 'ltr');
+  },
+  'nothing outside the root changes'({ stage, $, dir }) {
+    stage.innerHTML = '<p id="out">خارج</p><div id="root"><p id="in">داخل</p></div>';
+    applyDirection($('#root'));
+    equal(dir('#out'), null); equal(dir('#in'), 'rtl');
+  },
+  async 'streaming: English with an early Arabic word never flips'({ stage, $, dir }) {
+    stage.innerHTML = '<p></p>';
+    const o = observeDirection(stage);
+    const seen = await stream($('p'), 'The word سلام means peace in Arabic and is used as a greeting', () => dir('p'));
+    await sleep(600);
+    equal(seen.join(), 'ltr'); equal(dir('p'), 'ltr');
+    o.disconnect();
+  },
+  async 'streaming: Arabic that opens in English turns once'({ stage, $, dir }) {
+    stage.innerHTML = '<p></p>';
+    const o = observeDirection(stage);
+    const seen = await stream($('p'), 'React و TypeScript هما أداتان and many other English words follow here in this long line', () => dir('p'));
+    equal(seen.join(), 'ltr,rtl');
+    o.disconnect();
+  },
+  async 'streaming: a plain div does not flip either'({ stage, $, dir }) {
+    stage.innerHTML = '<div id="d"></div>';
+    const o = observeDirection(stage);
+    const seen = await stream($('#d'), 'The word سلام means peace in Arabic and is a greeting', () => dir('#d'));
+    await sleep(600);
+    equal(seen.join(), ''); equal(dir('#d'), null);
+    o.disconnect();
+  },
+  async 'streaming: a short mixed line is right once it settles'({ stage, $, dir }) {
+    stage.innerHTML = '<p></p>';
+    const o = observeDirection(stage);
+    await stream($('p'), 'JavaScript أسهل', () => dir('p'));
+    await sleep(600);
+    equal(dir('p'), 'rtl');
+    o.disconnect();
+  },
+  async 'a guess on a div is undone when the text turns English'({ stage, $, dir }) {
+    stage.innerHTML = '<div id="d">مرحبا</div>';
+    const o = observeDirection(stage);
+    equal(dir('#d'), 'rtl');
+    $('#d').firstChild.nodeValue = 'This is now a plain English line with one كلمة';
+    await sleep(700);
+    equal(dir('#d'), null);
+    o.disconnect();
+  },
+  async 'content added later is fixed, and disconnect stops it'({ stage, $, dir }) {
+    stage.innerHTML = '';
+    const o = observeDirection(stage);
+    stage.insertAdjacentHTML('beforeend', '<ul><li id="one">عنصر</li></ul>');
+    await sleep(100);
+    equal(dir('#one'), 'rtl');
+    o.disconnect();
+    stage.insertAdjacentHTML('beforeend', '<p id="two">فقرة</p>');
+    await sleep(700);
+    equal(dir('#two'), null);
+  },
+  async 'long streams still get full passes, and a last one when quiet'({ stage, $, dir }) {
+    stage.innerHTML = '<p></p>';
+    let passes = 0;
+    const o = observeDirection(stage, { onPass: () => passes++ });
+    await stream($('p'), 'كلمة '.repeat(60).trim(), () => dir('p'));
+    equal(passes >= 2, true, 'a pass during the stream');
+    const during = passes;
+    await sleep(700);
+    equal(passes > during, true, 'a pass after it');
+    o.disconnect();
+  },
+  async 'isActive false does nothing'({ stage, $, dir }) {
+    stage.innerHTML = '<p>نص</p>';
+    const o = observeDirection(stage, { isActive: () => false });
+    await sleep(500);
+    equal(dir('p'), null);
+    o.disconnect();
+  }
+};
+
+// Each test gets its own stage, so they can all run at the same time.
+(async () => {
+  const results = await Promise.all(Object.entries(tests).map(async ([name, run]) => {
+    const stage = document.getElementById('stages').appendChild(document.createElement('div'));
+    const $ = (selector) => stage.querySelector(selector);
+    const dir = (selector) => $(selector).getAttribute('dir');
+    try {
+      await run({ stage, $, dir });
+      return { name, ok: true };
+    } catch (error) {
+      return { name, ok: false, error: error.message };
+    }
+  }));
+  document.getElementById('stages').remove();
+  document.getElementById('results').textContent = JSON.stringify(results, null, 1);
+  if (location.protocol === 'http:') fetch('/results', { method: 'POST', body: JSON.stringify(results) });
+})();
+</script>

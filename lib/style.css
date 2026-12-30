@@ -1,0 +1,30 @@
+/*
+ * Optional companion styles. :where() keeps the specificity at zero, so any
+ * rule of your own wins.
+ */
+
+/* Code blocks always read left to right. */
+:where(pre) {
+  direction: ltr;
+  text-align: left;
+}
+
+/*
+ * Inline code is isolated from the sentence around it. Without this, brackets
+ * next to two pieces of code flip and the pieces swap places in Arabic text.
+ */
+:where(code:not(pre code)) {
+  unicode-bidi: plaintext;
+}
+
+/* Room for the bullets and numbers on the right. */
+:where(ul, ol):where(:has(> li[dir="rtl"])) {
+  padding-left: 0;
+  padding-right: 2rem;
+}
+
+/* A narrow Arabic table sits on the right, like the text around it. */
+:where(table[dir="rtl"]) {
+  margin-left: auto;
+  margin-right: 0;
+}
