@@ -83,6 +83,6 @@ No. Chrome on phones does not support extensions.
 
 ---
 
-For developers: [technical documentation](DOCUMENTATION.md) · [MIT License](LICENSE)
+For developers: [technical documentation](DOCUMENTATION.md) · [changelog](CHANGELOG.md) · [MIT License](LICENSE)
 
 An independent project, not affiliated with the companies whose sites it supports.
