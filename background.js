@@ -1,5 +1,5 @@
 /**
- * AI Chat RTL Text Direction Extension: background worker.
+ * Nasaq RTL extension: background worker.
  *
  * Chrome only injects declared content scripts into pages loaded after the
  * extension could run there. Tabs that were already open when the extension

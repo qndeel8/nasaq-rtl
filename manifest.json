@@ -1,15 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "AI Chat RTL Text Direction",
+  "name": "Nasaq RTL: Arabic text fixer for AI chats",
   "version": "1.9.0",
-  "description": "Automatically fixes text direction (RTL/LTR) in Claude.ai, ChatGPT, Gemini, Google AI Studio, Google AI Mode, GenSpark, NotebookLM / Gemini Notebook, and Google Antigravity for Arabic and mixed-language text.",
+  "description": "Fixes the direction of Arabic and mixed Arabic/English text in Claude, ChatGPT, Gemini, NotebookLM and other AI chats.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "AI Chat RTL Text Direction",
+    "default_title": "Nasaq RTL",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png"
@@ -53,7 +53,7 @@
         "https://aistudio.google.com/*"
       ],
       "js": [
-        "lib/auto-rtl.global.js",
+        "lib/nasaq-rtl.global.js",
         "content.js"
       ],
       "css": [
@@ -70,7 +70,7 @@
         "*udm=50*"
       ],
       "js": [
-        "lib/auto-rtl.global.js",
+        "lib/nasaq-rtl.global.js",
         "content.js"
       ],
       "css": [

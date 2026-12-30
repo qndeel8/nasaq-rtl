@@ -1,12 +1,12 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>auto-rtl browser tests</title>
+<title>nasaq-rtl browser tests</title>
 <link rel="stylesheet" href="../style.css">
 <div id="stages"></div>
 <pre id="results">running</pre>
-<script src="../auto-rtl.global.js"></script>
+<script src="../nasaq-rtl.global.js"></script>
 <script>
-const { applyDirection, observeDirection } = AutoRtl;
+const { applyDirection, observeDirection } = NasaqRtl;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const equal = (actual, expected, what = 'value') => {
   if (actual !== expected) throw new Error(`${what}: expected ${expected}, got ${actual}`);
@@ -60,8 +60,8 @@ const tests = {
     applyDirection(stage);
     equal(dir('#d'), null);
   },
-  'navigation, skip and data-no-auto-rtl are left alone'({ stage, $, dir }) {
-    stage.innerHTML = '<nav><li>محادثة</li></nav><div class="menu"><p>قائمة</p></div><div data-no-auto-rtl><p id="x">نص</p></div>';
+  'navigation, skip and data-nasaq-skip are left alone'({ stage, $, dir }) {
+    stage.innerHTML = '<nav><li>محادثة</li></nav><div class="menu"><p>قائمة</p></div><div data-nasaq-skip><p id="x">نص</p></div>';
     applyDirection(stage, { skip: '.menu' });
     equal(dir('li'), null); equal(dir('.menu p'), null); equal(dir('#x'), null);
   },

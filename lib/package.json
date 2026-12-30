@@ -1,17 +1,42 @@
 {
-  "name": "auto-rtl-working-name",
+  "name": "nasaq-rtl",
   "version": "0.1.0",
   "private": true,
-  "description": "Fixes the direction of Arabic and mixed Arabic/English text in any web page, including streamed AI chat replies. No dependencies.",
+  "description": "Fixes the direction of Arabic, Persian and Urdu text mixed with English in any web page, including streamed AI replies. No dependencies.",
+  "keywords": [
+    "rtl",
+    "arabic",
+    "persian",
+    "urdu",
+    "bidi",
+    "bidirectional",
+    "text-direction",
+    "dir-auto",
+    "mixed-text",
+    "ai-chat",
+    "streaming",
+    "markdown"
+  ],
   "type": "module",
   "exports": {
-    ".": { "types": "./index.d.ts", "default": "./index.js" },
-    "./global": "./auto-rtl.global.js",
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./global": "./nasaq-rtl.global.js",
     "./style.css": "./style.css"
   },
   "types": "./index.d.ts",
-  "sideEffects": ["./auto-rtl.global.js", "./style.css"],
-  "files": ["index.js", "index.d.ts", "auto-rtl.global.js", "style.css"],
+  "sideEffects": [
+    "./nasaq-rtl.global.js",
+    "./style.css"
+  ],
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "nasaq-rtl.global.js",
+    "style.css"
+  ],
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test"

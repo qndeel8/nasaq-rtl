@@ -1,14 +1,17 @@
-<p align="center"><img src="icons/icon128.png" width="96" alt="AI Chat RTL icon"></p>
+<p align="center"><img src="icons/icon128.png" width="96" alt="Nasaq RTL icon"></p>
 
-<h1 align="center">AI Chat RTL Text Direction</h1>
+<h1 align="center">Nasaq RTL</h1>
 
-<p align="center">A Chrome extension that fixes the direction of Arabic text in AI chats.</p>
+<p align="center">Fixes the direction of Arabic text mixed with English: a Chrome extension for AI chats, and a JavaScript library for any web page.</p>
 
 <p align="center"><a href="README.md">العربية</a> · <b>English</b></p>
 
-<p align="center"><a href="../../releases/latest/download/ai-chat-rtl.zip"><img src="docs/images/download-en.png" width="280" alt="Download"></a></p>
+<p align="center"><a href="../../releases/latest/download/nasaq-rtl.zip"><img src="docs/images/download-en.png" width="280" alt="Download"></a></p>
 
 <p align="center">Free · Collects no data · For Chrome on desktop</p>
+
+- **Reading Arabic in Claude, ChatGPT or another AI chat?** [Install the extension](#install). No technical experience needed.
+- **Building a site or product with Arabic text?** [Use the library](#for-developers) in your own pages.
 
 ## See the difference
 
@@ -44,6 +47,22 @@ Now open an Arabic chat on a supported site. If it was already open and did not 
 <tr><td>Google AI Mode</td><td>NotebookLM / Gemini Notebook</td></tr>
 <tr><td>Google Antigravity</td><td>GenSpark</td></tr>
 </table>
+
+## For developers
+
+The same logic is available as a library for any web page: AI replies, comments, product descriptions, dashboards or articles. It has no dependencies.
+
+```html
+<link rel="stylesheet" href="style.css">
+<script src="nasaq-rtl.global.js"></script>
+<script>
+  NasaqRtl.observeDirection(document.querySelector('#content'));
+</script>
+```
+
+Unlike `dir="auto"`, it recognizes Arabic that opens with an English word, gives a whole table one direction, and keeps the direction steady while a reply streams in.
+
+[Library guide and files](lib/README.md)
 
 ## Privacy
 
@@ -83,6 +102,6 @@ No. Chrome on phones does not support extensions.
 
 ---
 
-For developers: [a library to fix direction in your own product](lib/README.md) · [technical documentation](DOCUMENTATION.md) · [changelog](CHANGELOG.md) · [MIT License](LICENSE)
+For developers: [library guide](lib/README.md) · [technical documentation](DOCUMENTATION.md) · [changelog](CHANGELOG.md) · [MIT License](LICENSE)
 
 An independent project, not affiliated with the companies whose sites it supports.

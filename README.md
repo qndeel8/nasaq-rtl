@@ -1,12 +1,19 @@
-<p align="center"><img src="docs/images/hero.png" alt="العربية في مكانها الصحيح: إضافة Chrome تصحّح اتجاه النص العربي في محادثات الذكاء الاصطناعي"></p>
+<p align="center"><img src="docs/images/hero.png" alt="Nasaq RTL (نسق): أداة تصحّح اتجاه النص العربي المختلط بالإنجليزية"></p>
 
 <p align="center"><b>العربية</b> · <a href="README.en.md">English</a></p>
 
-<p align="center"><a href="../../releases/latest/download/ai-chat-rtl.zip"><img src="docs/images/download-ar.png" width="280" alt="تنزيل الإضافة"></a></p>
+<p align="center"><a href="../../releases/latest/download/nasaq-rtl.zip"><img src="docs/images/download-ar.png" width="280" alt="تنزيل الإضافة"></a></p>
 
 <p align="center" dir="rtl">مجانية · لا تجمع أي بيانات · لمتصفح Chrome على الكمبيوتر</p>
 
 <div dir="rtl">
+
+<h1>Nasaq RTL (نسق)</h1>
+
+تصحّح اتجاه النص العربي المختلط بالإنجليزية، بطريقتين:
+
+- **تستخدم Claude أو ChatGPT أو غيرهما وتريد قراءة العربية بشكل صحيح؟** [ثبّت الإضافة](#التثبيت)، ولا تحتاج إلى خبرة تقنية.
+- **تبني موقعًا أو منتجًا فيه نصوص عربية؟** [استخدم المكتبة](#للمطورين) في صفحاتك.
 
 ## الفرق في صورة
 
@@ -42,6 +49,26 @@
 <tr><td>Google AI Mode</td><td>NotebookLM / Gemini Notebook</td></tr>
 <tr><td>Google Antigravity</td><td>GenSpark</td></tr>
 </table>
+
+## للمطورين
+
+المنطق نفسه متاح مكتبةً مستقلة تعمل في أي صفحة ويب: ردود الذكاء الاصطناعي، والتعليقات، وأوصاف المنتجات، ولوحات التحكم، والمقالات. لا تعتمد على أي مكتبة أخرى.
+
+</div>
+
+```html
+<link rel="stylesheet" href="style.css">
+<script src="nasaq-rtl.global.js"></script>
+<script>
+  NasaqRtl.observeDirection(document.querySelector('#content'));
+</script>
+```
+
+<div dir="rtl">
+
+تتميز عن الضبط التلقائي في المتصفح (`dir=auto`) بأنها تتعرف على العربية التي تبدأ بكلمة إنجليزية، وتوحّد اتجاه الجدول كله، وتحافظ على ثبات الاتجاه أثناء كتابة الرد.
+
+[دليل المكتبة وملفاتها](lib/README.md) (بالإنجليزية)
 
 ## الخصوصية
 
@@ -81,7 +108,7 @@
 
 ---
 
-للمطوّرين: [مكتبة لإصلاح الاتجاه في منتجك](lib/README.md) و[التوثيق التقني](DOCUMENTATION.md) و[سجل التغييرات](CHANGELOG.md) (بالإنجليزية) · [رخصة MIT](LICENSE)
+للمطوّرين: [دليل المكتبة](lib/README.md) و[التوثيق التقني](DOCUMENTATION.md) و[سجل التغييرات](CHANGELOG.md) (بالإنجليزية) · [رخصة MIT](LICENSE)
 
 مشروع مستقل، غير تابع للشركات المالكة للمواقع المدعومة.
 

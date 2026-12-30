@@ -1,8 +1,10 @@
-# Auto RTL (working name)
+# Nasaq RTL library
 
-Fixes the direction of Arabic, and mixed Arabic and English, in any web page. Made for AI chat replies that stream in word by word, and useful for comments, messages, or any text you do not control.
+Fixes the direction of Arabic, Persian and Urdu text mixed with English, in any web page. No dependencies.
 
-It is the engine of the [AI Chat RTL extension](../README.en.md). No dependencies. Not on npm yet.
+Use it wherever a page shows text you do not control: AI replies that stream in word by word, comments and reviews, product descriptions, support tickets, dashboards, or articles.
+
+It is the engine of the [Nasaq RTL extension](../README.en.md). Not on npm yet: copy the files from this folder.
 
 ## Why not `dir="auto"`?
 
@@ -18,9 +20,9 @@ The browser's `dir="auto"` looks only at the first letter. This library also han
 
 ```html
 <link rel="stylesheet" href="style.css">
-<script src="auto-rtl.global.js"></script>
+<script src="nasaq-rtl.global.js"></script>
 <script>
-  AutoRtl.observeDirection(document.querySelector('#chat'));
+  NasaqRtl.observeDirection(document.querySelector('#chat'));
 </script>
 ```
 
@@ -63,7 +65,7 @@ Open [example/index.html](example/index.html) in a browser to see it work on a s
 |---|---|---|
 | `threshold` | `0.2` | Share of Arabic words at which text that opens in English counts as Arabic. |
 | `blocks` | `[]` | Selectors for your own paragraph containers, such as `['.message-text']`. |
-| `skip` | `''` | Selector for areas to leave alone. Navigation and menus are always skipped, and so is anything inside `data-no-auto-rtl`. |
+| `skip` | `''` | Selector for areas to leave alone. Navigation and menus are always skipped, and so is anything inside `data-nasaq-skip`. |
 | `leafBlocks` | `false` | Judge every line-owning `div` and `span` in both directions. For markup with no usable tags. |
 | `isActive` | always on | `observeDirection` only. Return `false` to pause. |
 | `onPass` | none | `observeDirection` only. Called after each full pass. |
@@ -76,6 +78,8 @@ Open [example/index.html](example/index.html) in a browser to see it work on a s
 
 ## Limits
 
+- It works on text in a web page. It does not flip your whole interface, such as menus and button positions, and it does not cover native mobile apps, PDF files or images.
+- Plain `<input>` and `<textarea>` fields are not watched. Set their `dir` yourself with `detectDirection`.
 - It recognizes the Arabic script (Arabic, Persian, Urdu) and basic Latin letters. Hebrew is not supported.
 - It overrides any `dir` already set on paragraphs, headings, list items and tables inside `root`.
 - Rich text editors built from `<p>` elements are affected too. Add them to `skip` if you do not want that.
@@ -85,6 +89,6 @@ Open [example/index.html](example/index.html) in a browser to see it work on a s
 ## Develop
 
 ```bash
-npm run build   # after editing index.js: rewrites auto-rtl.global.js
+npm run build   # after editing index.js: rewrites nasaq-rtl.global.js
 npm test        # Node tests, plus browser tests in your installed Chrome or Edge
 ```

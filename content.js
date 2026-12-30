@@ -1,9 +1,9 @@
 /**
- * AI Chat RTL Text Direction Extension
+ * Nasaq RTL extension
  *
  * What is specific to the supported sites. The logic that decides and applies
  * directions is in lib/index.js, loaded before this file as
- * lib/auto-rtl.global.js.
+ * lib/nasaq-rtl.global.js.
  */
 
 (function () {
@@ -140,7 +140,7 @@
   function init() {
     if (!stillInCharge()) return;
 
-    controller = AutoRtl.observeDirection(document.body, {
+    controller = NasaqRtl.observeDirection(document.body, {
       blocks: SITE_BLOCKS,
       skip: SITE_CHROME,
       // Google's AI Mode renders its answer as obfuscated divs, and sets its
@@ -153,7 +153,7 @@
 
     window.addEventListener('popstate', () => setTimeout(controller.refresh, 400));
 
-    console.log('[AI Chat RTL] Extension initialized.');
+    console.log('[Nasaq RTL] Extension initialized.');
   }
 
   if (document.readyState === 'loading') {

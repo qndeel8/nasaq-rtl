@@ -2,7 +2,7 @@
 
 ## 1.9.0 (2026-12-30)
 
-First public release.
+First public release, under a new name: Nasaq RTL.
 
 - Removed the experimental support for the Claude sidebar in Google Docs, Sheets and Slides, which did not work, along with its permissions.
 - Moved the direction logic into a [library](lib/README.md) that other products can use. The extension now runs on it.

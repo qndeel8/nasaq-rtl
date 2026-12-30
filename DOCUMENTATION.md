@@ -1,4 +1,4 @@
-# AI Chat RTL Text Direction — Developer Documentation
+# Nasaq RTL: developer documentation
 
 This document explains what the extension does, how it is built, why it is built that way, and how to maintain it when the supported sites change. Changes per version are in [CHANGELOG.md](CHANGELOG.md).
 
@@ -33,7 +33,7 @@ Design goals:
 | `LICENSE` | MIT license. |
 | `DOCUMENTATION.md` | This file. |
 
-The extension loads `lib/auto-rtl.global.js`, which is generated from `lib/index.js`. After editing `index.js`, run `npm run build` in `lib/`; a test fails if you forget. There is no other build step. Permissions are `scripting` and `activeTab` (both used only by `background.js`), plus host permissions identical to the content-script matches. Load the folder directly as an unpacked extension.
+The extension loads `lib/nasaq-rtl.global.js`, which is generated from `lib/index.js`. After editing `index.js`, run `npm run build` in `lib/`; a test fails if you forget. There is no other build step. Permissions are `scripting` and `activeTab` (both used only by `background.js`), plus host permissions identical to the content-script matches. Load the folder directly as an unpacked extension.
 
 ---
 
@@ -139,7 +139,7 @@ A **settle pass** (since 1.5.0) re-processes the whole page 400 ms after a burst
 
 ### 4.1 "The extension stopped working on site X" — checklist
 
-1. **Open DevTools → Console on the site.** Look for `[AI Chat RTL] Extension initialized.`.
+1. **Open DevTools → Console on the site.** Look for `[Nasaq RTL] Extension initialized.`.
    - **Not present** → the content script is not injected. Almost always the site's domain changed or it redirects to a new domain. Check the address bar, then add the new pattern to both `matches` and `host_permissions` in `manifest.json`. You can confirm a redirect without logging in:
      ```bash
      curl -sI https://old-domain.example/ | grep -i location
